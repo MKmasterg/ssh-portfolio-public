@@ -1,0 +1,17 @@
+    ___      ___      ___      ___
+   /\  \    /\  \    /\  \    /\__\
+   \:\  \  /::\  \  /::\  \  /:/__/_
+   /::\__\/::\:\__\/:/\:\__\/::\/\__\
+  /:/\/__/\:\:\/  /\:\ \/__/\/\::/  /
+  \/__/    \:\/  /  \:\__\    /:/  /
+            \/__/    \/__/    \/__/
+
+Technology
+
+Python: scripting, automation and data analysis
+Java: object-oriented programming and backend development
+C and C++: systems concepts and efficient programming
+Go: microservices and enterprise applications
+Bash and Linux: shell tooling and system administration
+Git: version control and collaboration
+Docker and Kubernetes: packaging and operating applications

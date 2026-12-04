@@ -1,0 +1,63 @@
+#!/bin/sh
+set -eu
+
+logo=/usr/local/share/portfolio/neofetch.txt
+cols=$(tput cols 2>/dev/null || printf 0)
+colors=$(tput colors 2>/dev/null || printf 0)
+ink=''
+title=''
+reset=''
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$colors" -gt 0 ]; then
+    ink=$(printf '\033[36m')
+    title=$(printf '\033[1;36m')
+    reset=$(printf '\033[0m')
+fi
+
+field() {
+    printf '%s%s:%s %s\n' "$ink" "$1" "$reset" "$2"
+}
+
+profile() {
+    printf '%ssaleh@portfolio%s\n' "$title" "$reset"
+    printf '%s\n' '---------------'
+    field Name "$(awk 'seen { print; exit } /^$/ { seen = 1 }' /portfolio/about.txt)"
+    field Role 'Software engineer'
+    field Focus 'Software Development, Linux, automation, and AI'
+    field GitHub "$(sed -n 's@^GitHub: https://@@p' /portfolio/contact.txt)"
+    field LinkedIn "$(sed -n 's@^LinkedIn: https://www\.@@p' /portfolio/contact.txt | sed 's@/$@@')"
+
+    if [ -n "$ink" ]; then
+        for swatch in 40 41 42 43 44 45 46 47; do
+            printf '\033[%sm  ' "$swatch"
+        done
+        printf '%s\n' "$reset"
+    fi
+}
+
+if [ -n "$ink" ] && [ "$colors" -ge 256 ]; then
+    logo=/usr/local/share/portfolio/neofetch.ansi
+    logo_ink=''
+elif [ -n "$ink" ]; then
+    logo=/usr/local/share/portfolio/neofetch-basic.ansi
+    logo_ink=''
+else
+    logo_ink=$ink
+fi
+
+if [ -t 1 ] && [ "$cols" -ge 90 ]; then
+    profile | awk -v logo="$logo" -v ink="$logo_ink" -v reset="$reset" '
+        { info[NR] = $0 }
+        END {
+            for (i = 1; (getline row < logo) > 0; i++)
+                printf "%s%s%s   %s\n", ink, row, reset, info[i]
+            for (; i <= NR; i++) printf "%31s%s\n", "", info[i]
+        }
+    '
+else
+    if [ "$cols" -ge 28 ] || [ ! -t 1 ]; then
+        printf '%s' "$logo_ink"
+        cat "$logo"
+        printf '%s\n' "$reset"
+    fi
+    profile
+fi

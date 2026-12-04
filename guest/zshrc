@@ -1,0 +1,34 @@
+# Sourced by every interactive Zsh in the guest (ZDOTDIR=/etc/portfolio).
+# The portfolio shell wrapper prints the MOTD for the initial shell.
+
+# Keep all writable shell state in the private home directory.
+HISTFILE=/home/guest/.zsh_history
+HISTSIZE=1000
+SAVEHIST=1000
+setopt APPEND_HISTORY HIST_IGNORE_DUPS SHARE_HISTORY
+umask 077
+
+# Path completion for Tab, menu selection on repeated Tab.
+autoload -Uz compinit
+compinit -d /home/guest/.zcompdump
+zstyle ':completion:*' menu select
+bindkey -e
+. /etc/portfolio/colors.sh
+
+# Plain prompt for minimal terminals.
+PS1='%m:%~> '
+RPS1=''
+PROMPT_EOL_MARK=''
+if [[ -n $TERM && $TERM != dumb && -z $NO_COLOR ]] &&
+    zmodload zsh/terminfo && (( terminfo[colors] > 0 )); then
+  separator=$'\u25B6'
+  if [[ ${PORTFOLIO_ASCII:-0} == 1 ]]; then
+    separator='>'
+  fi
+  # Zsh expands prompt escapes directly, without executing prompt substitutions.
+  PS1=$'\n'
+  PS1+='%K{#315a4d}%F{#edf4f0} %40<...<%~%<< %K{#81e7bf}%F{#315a4d}'"$separator"
+  PS1+='%F{#071713} portfolio '
+  PS1+='%(?.%k%F{#81e7bf}'"$separator"'.%K{#a84450}%F{#81e7bf}'"$separator"'%F{#ffffff} x %? %k%F{#a84450}'"$separator"')%f '
+  unset separator
+fi

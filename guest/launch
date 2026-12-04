@@ -1,0 +1,47 @@
+#!/bin/sh
+set -eu
+umask 077
+# Some runtimes start the PTY at 0x0 despite Docker's initial console size.
+if [ -t 0 ] && [ -n "${PORTFOLIO_ROWS:-}" ] && [ -n "${PORTFOLIO_COLS:-}" ]; then
+    case "$(stty size 2>/dev/null)" in
+        0\ *|*\ 0) stty rows "$PORTFOLIO_ROWS" cols "$PORTFOLIO_COLS" 2>/dev/null || true ;;
+    esac
+fi
+unset PORTFOLIO_ROWS PORTFOLIO_COLS
+# The fixed /tmp mount gives the home directory and temporary files one quota.
+mkdir -m 700 /tmp/.home "$HOME/.tmp"
+export TMPDIR="$HOME/.tmp"
+ln -s /etc/portfolio/bashrc "$HOME/.bashrc"
+for item in /portfolio/*; do
+    [ "$item" = /portfolio/projects ] || ln -s -- "$item" "$HOME/"
+done
+mkdir "$HOME/projects"
+cp /portfolio/projects/README.txt "$HOME/projects/README.txt"
+if [ -d /project-cache ]; then
+    while IFS="$(printf '\t')" read -r name url; do
+        [ -d "/project-cache/$name.git" ] || continue
+        git config --global --add safe.directory "/project-cache/$name.git"
+        git config --global "url.file:///project-cache/$name.git.insteadOf" "$url"
+        awk -v url="$url" 'index(url, $0) == 1 && $0 ~ /^https:\/\/github.com\// { print; print "  git clone " url; next } { print }' "$HOME/projects/README.txt" > "$HOME/projects/.README.tmp"
+        mv "$HOME/projects/.README.tmp" "$HOME/projects/README.txt"
+    done < /etc/portfolio/projects.tsv
+fi
+cd "$HOME"
+
+export YAZI_CONFIG_HOME=/etc/portfolio/hud/yazi
+export ZELLIJ_CONFIG_FILE=/etc/portfolio/hud/config.kdl
+export ZELLIJ_SOCKET_DIR="$HOME/.tmp/sockets"
+export XDG_CACHE_HOME="$HOME/.tmp/cache"
+# Keep Zellij and Yazi within the session's process limit on large hosts.
+export ASYNC_STD_THREAD_COUNT=2 RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2
+mkdir -m 700 "$ZELLIJ_SOCKET_DIR"
+
+cols=$(tput cols 2>/dev/null || printf 0)
+rows=$(tput lines 2>/dev/null || printf 0)
+if [ -t 0 ] && [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && \
+   [ -z "${NO_HUD:-}" ] && [ "$cols" -ge 120 ] && [ "$rows" -ge 32 ]; then
+    if zellij --config "$ZELLIJ_CONFIG_FILE" --layout /etc/portfolio/hud/layout.kdl; then
+        exit 0
+    fi
+fi
+exec /usr/local/bin/portfolio-shell

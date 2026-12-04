@@ -1,0 +1,4 @@
+#!/bin/sh
+# A fixed status row avoids compiling a plugin in the guest.
+printf '\033[1;36m EDEX-HUD \033[0m | Ctrl-P panes | Ctrl-Q quit\033[?25l'
+exec sleep infinity

@@ -1,0 +1,81 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    cat <<'HELP'
+Usage: uname [OPTION]...
+Show public portfolio information. The default is -s.
+  -a, --all              Show all fields in -snrvmo order.
+  -s, --kernel-name      Show the owner's name.
+  -n, --nodename         Show the public handle.
+  -r, --kernel-release   Show education.
+  -v, --kernel-version   Show professional experience.
+  -m, --machine          Show languages and tools.
+  -o, --operating-system Show areas of interest.
+  -h, --help             Show this help.
+  -V, --version          Show the portfolio command version.
+HELP
+}
+
+invalid() {
+    usage
+    exit 1
+}
+
+# Convert long options to short ones so getopts can handle grouped flags too.
+flags=''
+while [ "$#" -gt 0 ]; do
+    option=$1
+    shift
+    case "$option" in
+        --all) flags=${flags}a ;;
+        --kernel-name) flags=${flags}s ;;
+        --nodename) flags=${flags}n ;;
+        --kernel-release) flags=${flags}r ;;
+        --kernel-version) flags=${flags}v ;;
+        --machine) flags=${flags}m ;;
+        --operating-system) flags=${flags}o ;;
+        --help) flags=${flags}h ;;
+        --version) flags=${flags}V ;;
+        --) [ "$#" -eq 0 ] || invalid ;;
+        --*) invalid ;;
+        -?*) flags=$flags${option#-} ;;
+        *) invalid ;;
+    esac
+done
+
+selected=''
+set -- "-${flags:-s}"
+while getopts ':asnrvmohV' option; do
+    case "$option" in
+        h) usage; exit 0 ;;
+        V) printf '%s\n' 'Portfolio uname 1.0'; exit 0 ;;
+        \?) invalid ;;
+        *) selected=$selected$option ;;
+    esac
+done
+
+# The About file starts with artwork, then the name, education, interests,
+# and experience. Count nonempty lines after the artwork.
+about_field() {
+    awk -v field="$1" 'body && NF && ++line == field { print; exit } /^$/ { body = 1 }' /portfolio/about.txt
+}
+
+separator=''
+for field in s n r v m o; do
+    case "$selected" in
+        *a*|*"$field"*) ;;
+        *) continue ;;
+    esac
+    case "$field" in
+        s) value=$(about_field 1) ;;
+        n) value=$(sed -n 's@^GitHub: https://github.com/@@p' /portfolio/contact.txt) ;;
+        r) value=$(about_field 2) ;;
+        v) value=$(about_field 4) ;;
+        m) value=$(awk -F ': ' 'NF > 1 { printf "%s%s", separator, $1; separator = ", " }' /portfolio/technology.txt) ;;
+        o) value=$(about_field 3) ;;
+    esac
+    printf '%s%s' "$separator" "$value"
+    separator=' '
+done
+printf '\n'

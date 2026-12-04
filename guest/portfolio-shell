@@ -1,0 +1,42 @@
+#!/bin/sh
+# Print the welcome message in the TTY the visitor will actually use.
+cols=$(tput cols 2>/dev/null || printf 0)
+colors=$(tput colors 2>/dev/null || printf 0)
+if [ "$cols" -ge 70 ]; then
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$colors" -gt 0 ]; then
+        printf '\033[1;36m'
+        cat /usr/local/share/portfolio/banner.txt
+        printf '\033[0m'
+    else
+        cat /usr/local/share/portfolio/banner.txt
+    fi
+fi
+printf 'Welcome to Saleh’s terminal portfolio.\n'
+
+if [ "${1:-}" = "--hud" ]; then
+    printf '  Start   tour for the guide; neofetch for the profile.\n'
+    printf '  Switch  Click a pane or press Ctrl-P, arrow, then Esc.\n'
+    printf '  Resize  Press Ctrl-N, then arrows or +/-. Esc when done.\n'
+    printf '  Zoom    Press Ctrl-P, then f. Repeat to restore. Ctrl-Q quits.\n'
+    printf '  Files   Click FILESYSTEM. Up/Down select; Enter opens.\n'
+    printf '          Right/Left enter/go up. The CV is in assets/.\n'
+    printf '          Clone projects in ~; find their folders here.\n'
+    printf '          Enter opens files in Vim; q returns to Yazi.\n'
+    printf '          Portfolio files are read-only. Create notes in ~.\n'
+elif [ "$cols" -ge 60 ]; then
+    printf '  tour                    Take the interactive tour\n'
+    printf '  neofetch                See the profile\n'
+    printf '  ls                      Browse the portfolio files\n'
+    printf '  cat assets/README.txt   See the CV and portrait\n'
+    printf '  yazi ~                  Browse files; Enter opens in Vim\n'
+    printf '  vi ~/notes.txt          Write a temporary note\n\n'
+else
+    printf '%s\n' \
+        '  tour - Explore the portfolio' \
+        '  neofetch - View the profile' \
+        '  ls - List files' \
+        '  cat assets/README.txt - Downloads' \
+        '  yazi ~ - Browse files' \
+        '  vi ~/notes.txt - Write a note' ''
+fi
+exec /bin/zsh -i

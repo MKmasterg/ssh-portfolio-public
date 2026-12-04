@@ -1,0 +1,12 @@
+#!/bin/sh
+# Use ANSI symbols so the image also works through SSH and Zellij.
+cols=$(tput cols 2>/dev/null || printf 80)
+rows=$(tput lines 2>/dev/null || printf 24)
+if [ "$cols" -lt 2 ] || [ "$rows" -lt 3 ]; then
+    printf 'Enlarge the pane to view this image.\n'
+    exit 1
+fi
+printf '\033[2J\033[H'
+chafa --format symbols --size "${cols}x$((rows - 2))" --animate off --threads 1 -- "$1"
+printf '\nPress Enter to return to the file browser.'
+IFS= read -r reply

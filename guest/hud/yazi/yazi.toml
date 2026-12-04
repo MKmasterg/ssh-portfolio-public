@@ -1,0 +1,34 @@
+[opener]
+code = [
+  { run = 'vim -R -M -c "nnoremap <buffer> q :quit<CR>" -- "$@"', block = true, desc = "View source in Vim" },
+]
+markdown = [
+  { run = 'vim -R -M -c "nnoremap <buffer> q :quit<CR>" -- "$@"', block = true, desc = "View Markdown" },
+]
+view = [
+  { run = 'vim -R -M -c "nnoremap <buffer> q :quit<CR>" -c "source /usr/local/share/portfolio/viewer.vim" -- "$@"', block = true, desc = "View in Vim" },
+]
+image = [
+  { run = 'portfolio-image "$1"', block = true, desc = "View image" },
+]
+
+[open]
+prepend_rules = [
+  { mime = "image/*", use = "image" },
+  { name = "*.{jpg,jpeg,png,gif,webp,bmp}", use = "image" },
+  { name = "*.md", use = "markdown" },
+  { name = "*.txt", use = "view" },
+  { name = "*.{go,py,pyi,java,js,jsx,ts,tsx,html,css,scss,json,toml,yaml,yml,xml,sh,bash,zsh,c,h,cc,cpp,hpp,sql,rs,conf,ini}", use = "code" },
+  { mime = "application/{json,xml,javascript}", use = "code" },
+  { mime = "text/*", use = "code" },
+]
+
+[tasks]
+# The portfolio preview renders on demand with Chafa.
+suppress_preload = true
+
+[plugin]
+prepend_previewers = [
+  { name = "*.{jpg,jpeg,png,gif,webp,bmp}", run = "portfolio-image" },
+  { mime = "image/*", run = "portfolio-image" },
+]

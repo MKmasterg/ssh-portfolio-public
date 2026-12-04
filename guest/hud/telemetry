@@ -1,0 +1,18 @@
+#!/bin/sh
+# Decorative figures are generated locally; no system metrics are read.
+trap 'printf "\033[?25h\033[0m"; exit' INT TERM
+printf '\033[?25l'
+i=0
+while :; do
+    printf '\033[H\033[2J\033[38;2;0;240;255m'
+    if [ "$1" = system ]; then
+        cpu=$(( 18 + (i * 7 % 32) ))
+        mem=$(( 42 + (i % 8) ))
+        printf ' SYSTEM STATUS\n\n CPU     %2d%%\n [██████░░░░░░░░░░]\n\n MEMORY  %2d%%\n [████████░░░░░░░░]\n\n DISK    37%%\n [██████░░░░░░░░░░]\n\n PROCESSES\n  shell        2.1%%\n  portfolio    1.4%%\n  explorer     0.8%%\n\n SYSTEM ONLINE\n' "$cpu" "$mem"
+    else
+        latency=$(( 12 + (i * 3 % 14) ))
+        printf ' NETWORK STATUS\n\n LATENCY  %d ms\n\n  ▂▃▂▄▃▅▄▃▆▃▄▂▅\n\n LINK  CONNECTED\n' "$latency"
+    fi
+    i=$(( (i + 1) % 120 ))
+    sleep 1
+done

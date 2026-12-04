@@ -1,0 +1,27 @@
+# Sourced by interactive Bash subshells in the guest (via ~/.bashrc).
+# No MOTD here; the launcher prints it once for the Zsh login session.
+
+case $- in *i*) ;; *) return 2>/dev/null || exit 0 ;; esac
+
+HISTFILE=/home/guest/.bash_history
+HISTSIZE=500
+HISTFILESIZE=500
+shopt -s histappend checkwinsize
+umask 077
+
+__portfolio_prompt() {
+  local status=$? mark='' path='\w'
+  if [ "$status" -ne 0 ]; then
+    mark="x=$status "
+  fi
+  if [ -z "${NO_COLOR:-}" ] && [ "$TERM" != dumb ]; then
+    path="\\[\\e[36m\\]$path\\[\\e[0m\\]"
+    if [ -n "$mark" ]; then
+      mark="\\[\\e[31m\\]$mark\\[\\e[0m\\]"
+    fi
+  fi
+  PS1="$path ${mark}> "
+}
+PROMPT_COMMAND="__portfolio_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+
+. /etc/portfolio/colors.sh

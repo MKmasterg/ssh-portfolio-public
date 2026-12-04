@@ -1,0 +1,22 @@
+theme "edex-cyan"
+mouse_mode true
+pane_frames true
+simplified_ui true
+support_kitty_keyboard_protocol false
+session_serialization false
+default_shell "/bin/zsh"
+themes {
+    edex-cyan {
+        fg "#a7e8f0"
+        bg "#0a0e14"
+        black "#111820"
+        red "#ff3366"
+        green "#00ff9c"
+        yellow "#ffd700"
+        blue "#00aaff"
+        magenta "#c678dd"
+        cyan "#00f0ff"
+        white "#e6faff"
+        orange "#ff8800"
+    }
+}

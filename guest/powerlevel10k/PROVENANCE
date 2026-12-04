@@ -1,0 +1,21 @@
+Powerlevel10k vendored copy.
+
+Upstream:  https://github.com/romkatv/powerlevel10k
+Revision:  50a35cc8d9f1488d18fb8aea6cddcfc31189cc9f (master, 2026-11-19)
+Tarball:   https://github.com/romkatv/powerlevel10k/archive/50a35cc8d9f1488d18fb8aea6cddcfc31189cc9f.tar.gz
+Tarball SHA-256: 83bd7e382fa39d0f29264ea8183ad036cf444be5204d9eb35d3fadf130940272
+License:   MIT (see LICENSE, kept from the upstream tree)
+
+Contents kept: powerlevel10k.zsh-theme, prompt_powerlevel10k_setup,
+internal/{p10k,icons,configure,wizard,worker,parser}.zsh, LICENSE.
+Contents dropped: gitstatus/ (disabled via POWERLEVEL9K_DISABLE_GITSTATUS),
+config/ (the wizard presets; the portfolio prompt ships as guest/p10k.zsh
+instead), README.md, fonts, images, Makefile.
+
+Review notes for this revision: the theme sources only internal/p10k.zsh at
+load; gitstatus starts only when a git segment is enabled; the configuration
+wizard requires a writable ZDOTDIR, an absent config file, and no defined
+POWERLEVEL9K_* parameters. The guest sets POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD,
+sources a static configuration before the first prompt, and mounts the theme
+read-only, so none of those paths run. No network access or instant prompt
+header is required. The portfolio configuration controls the arrow glyphs.

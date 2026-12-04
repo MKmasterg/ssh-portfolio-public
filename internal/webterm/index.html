@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>SSH portfolio · connect</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256" />
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body
+    data-protocol="{{.Subprotocol}}"
+    data-min-cols="{{.MinCols}}"
+    data-min-rows="{{.MinRows}}"
+    data-ssh-command="{{.SSHCommand}}"
+  >
+    <div id="root"></div>
+    <noscript>
+      <main class="noscript">
+        <h1>Connect to the portfolio</h1>
+        <p>The browser terminal needs JavaScript. You can still connect from your own terminal:</p>
+        <p><code>{{.SSHCommand}}</code></p>
+        <p>
+          On first connection, compare the host-key fingerprint with the value that the gateway
+          printed when it started, then accept it.
+        </p>
+      </main>
+    </noscript>
+  </body>
+</html>
