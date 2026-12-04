@@ -13,6 +13,40 @@ cd ssh-portfolio-public
 
 Follow the [local development guide](docs/local-development.md) to build the project, create a host key, and start the services. Open the browser terminal at `http://127.0.0.1:8080` or connect with `ssh -p 2222 guest@127.0.0.1`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Clients
+        SSH["SSH client"]
+        Browser["Web browser"]
+    end
+
+    subgraph Host ["Local services"]
+        Gateway["portfolio-gateway<br/>anonymous SSH and SFTP"]
+        Web["portfolio-web<br/>browser terminal"]
+        Worker["portfolio-worker<br/>Docker policy and limits"]
+    end
+
+    subgraph Runtime ["Docker runtime"]
+        Engine["Docker Engine"]
+        Guest["Guest container<br/>Zsh, tour, content"]
+    end
+
+    Assets["assets/<br/>CV and portrait"]
+    Cache["Optional project cache<br/>Git mirrors"]
+
+    SSH -->|"127.0.0.1:2222"| Gateway
+    Browser -->|"127.0.0.1:8080"| Web
+    Web -->|"SSH"| Gateway
+    Gateway -->|"Unix socket"| Worker
+    Assets -->|"startup catalog"| Gateway
+    Worker -->|"Docker Unix socket"| Engine
+    Engine --> Guest
+    Assets -->|"image build"| Guest
+    Cache -->|"read-only mount"| Guest
+```
+
 ## Code map
 
 | Path | Role |
